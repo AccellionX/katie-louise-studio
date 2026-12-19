@@ -6,7 +6,7 @@ import { PrintCard } from "@/components/PrintCard";
 import { Reveal } from "@/components/Reveal";
 import { murals } from "@/data/murals";
 import { prints } from "@/data/prints";
-import { marqueeItems, processSteps, stats, testimonial } from "@/data/site";
+import { marqueeItems, processSteps, testimonial } from "@/data/site";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -121,17 +121,6 @@ export default function HomePage() {
           </div>
           <p className="mt-8 font-signature text-5xl text-accent">Katie Louise</p>
         </Reveal>
-      </section>
-
-      <section className="border-y border-line">
-        <div className="mx-auto grid max-w-7xl gap-8 px-5 py-16 sm:grid-cols-3 lg:px-8">
-          {stats.map((stat) => (
-            <Reveal key={stat.label}>
-              <p className="font-serif text-6xl md:text-7xl">{stat.value}</p>
-              <p className="mt-3 text-sm uppercase tracking-[0.16em] text-muted">{stat.label}</p>
-            </Reveal>
-          ))}
-        </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-5 py-24 lg:px-8">

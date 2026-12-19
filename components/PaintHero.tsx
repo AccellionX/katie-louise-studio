@@ -293,7 +293,11 @@ export function PaintHero() {
               <Link href="/quote" className="bg-accent px-6 py-3 text-center text-sm tracking-[0.16em] text-accent-ink">
                 Request a mural quote
               </Link>
-              <Link href="/shop" className="border border-white px-6 py-3 text-center text-sm tracking-[0.16em] text-white">
+              <Link
+                href="/shop"
+                className="border-2 border-white bg-transparent px-6 py-3 text-center text-sm tracking-[0.16em] text-white"
+                style={{ color: "#ffffff", borderColor: "#ffffff" }}
+              >
                 Shop prints
               </Link>
             </div>
