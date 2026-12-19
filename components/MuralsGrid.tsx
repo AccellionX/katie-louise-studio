@@ -20,7 +20,7 @@ export function MuralsGrid() {
             key={name}
             type="button"
             onClick={() => setSector(name)}
-            className={`border px-4 py-2 text-sm tracking-wide ${
+            className={`border px-4 py-2 text-sm tracking-wide transition-colors ${
               sector === name ? "border-foreground bg-foreground text-background" : "border-line"
             }`}
           >
@@ -28,9 +28,15 @@ export function MuralsGrid() {
           </button>
         ))}
       </div>
-      <div className="mt-10 grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
-        {filtered.map((mural) => (
-          <MuralCard key={mural.slug} mural={mural} />
+      <div className="mt-10 columns-1 gap-6 sm:columns-2 lg:columns-3">
+        {filtered.map((mural, index) => (
+          <div
+            key={`${sector}-${mural.slug}`}
+            className="masonry-card mb-6 break-inside-avoid"
+            style={{ animation: `page-fade 0.4s ease ${index * 40}ms both` }}
+          >
+            <MuralCard mural={mural} tall={index % 3 === 0} />
+          </div>
         ))}
       </div>
     </div>

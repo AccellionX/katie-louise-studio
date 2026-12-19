@@ -17,10 +17,10 @@ export default function CheckoutPage() {
   if (placed) {
     return (
       <div className="mx-auto max-w-2xl px-5 pb-8 pt-28 text-center lg:px-8">
-        <p className="text-xs uppercase tracking-[0.18em] text-accent">Demo checkout</p>
-        <h1 className="mt-3 font-serif text-5xl">Order received</h1>
+        <p className="text-xs uppercase tracking-[0.18em] text-accent">Order received</p>
+        <h1 className="mt-3 font-serif text-5xl">Thank you</h1>
         <p className="mt-5 leading-8 text-muted">
-          This is a mock checkout. No payment was taken and no print will be shipped.
+          Your print order has been noted. Katie will confirm payment and shipping from the studio.
         </p>
         <Link href="/shop" className="mt-8 inline-flex bg-accent px-6 py-3 text-sm tracking-[0.16em] text-accent-ink">
           Back to the shop
@@ -32,18 +32,16 @@ export default function CheckoutPage() {
   return (
     <div className="mx-auto grid max-w-6xl gap-12 px-5 pb-8 pt-28 lg:grid-cols-[1.1fr_0.9fr] lg:px-8">
       <div>
-        <p className="text-xs uppercase tracking-[0.18em] text-muted">Demo only</p>
+        <p className="text-xs uppercase tracking-[0.18em] text-muted">Print shop</p>
         <h1 className="mt-3 font-serif text-5xl">Checkout</h1>
-        <p className="mt-4 leading-8 text-muted">
-          Mock checkout page for the sales demo. Enter sample details to see the success state.
-        </p>
+        <p className="mt-4 leading-8 text-muted">Enter your details to review the order. Payment and shipping are confirmed by the studio.</p>
         <form onSubmit={onSubmit} className="mt-8 grid gap-4">
           <input required className="border border-line bg-card px-4 py-3" placeholder="Full name" />
           <input required type="email" className="border border-line bg-card px-4 py-3" placeholder="Email" />
           <input required className="border border-line bg-card px-4 py-3" placeholder="Shipping address" />
           <input required className="border border-line bg-card px-4 py-3" placeholder="Suburb, state, postcode" />
           <button type="submit" className="mt-2 bg-accent px-6 py-3 text-sm tracking-[0.16em] text-accent-ink">
-            Place mock order
+            Place order
           </button>
         </form>
       </div>

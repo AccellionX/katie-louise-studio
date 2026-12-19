@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { PaperOption, PrintSize } from "@/data/prints";
+import { getPrint, type PaperOption, type PrintSize } from "@/data/prints";
 
 export type CartItem = {
   id: string;
@@ -50,7 +50,24 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const stored = window.localStorage.getItem(STORAGE_KEY);
-      if (stored) setItems(JSON.parse(stored) as CartItem[]);
+      if (stored) {
+        const parsed = JSON.parse(stored) as CartItem[];
+        setItems(
+          parsed.flatMap((item) => {
+            const product = getPrint(item.slug);
+            if (!product) return [];
+            return [
+              {
+                ...item,
+                title: product.title,
+                image: product.image,
+                alt: product.alt,
+                price: product.prices[item.size]?.[item.paper] ?? item.price,
+              },
+            ];
+          }),
+        );
+      }
     } catch {
       setItems([]);
     }

@@ -29,7 +29,7 @@ export function pageMetadata({
           url: "/murals/og-default.jpg",
           width: 1200,
           height: 630,
-          alt: "Placeholder mural image for Katie Louise Art",
+          alt: "Kindness Matters mural by Katie Louise Art",
         },
       ],
     },
@@ -48,7 +48,7 @@ export function localBusinessJsonLd() {
     "@type": "LocalBusiness",
     name: site.name,
     description:
-      "Professional mural artist from Townsville painting large-scale murals for schools, councils, businesses and commercial clients across Australia.",
+      "Townsville muralist painting large-scale murals for schools, cafes, councils and communities across Australia.",
     url: site.url,
     image: `${site.url}/murals/og-default.jpg`,
     address: {
@@ -58,8 +58,8 @@ export function localBusinessJsonLd() {
       addressCountry: "AU",
     },
     areaServed: "Australia",
-    email: site.emailPlaceholder,
-    telephone: site.phonePlaceholder,
+    email: site.email,
+    telephone: site.phone,
     priceRange: "$$",
   };
 }

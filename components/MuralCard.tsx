@@ -2,10 +2,10 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Mural } from "@/data/murals";
 
-export function MuralCard({ mural }: { mural: Mural }) {
+export function MuralCard({ mural, tall = false }: { mural: Mural; tall?: boolean }) {
   const content = (
     <>
-      <div className="image-zoom relative aspect-[4/3] bg-card">
+      <div className={`image-zoom relative bg-card ${tall ? "aspect-[3/4]" : "aspect-[4/3]"}`}>
         <Image
           src={mural.image}
           alt={mural.alt}

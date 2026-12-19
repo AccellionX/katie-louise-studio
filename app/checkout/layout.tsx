@@ -2,7 +2,7 @@ import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   title: "Checkout",
-  description: "Mock checkout for the Katie Louise Art print shop sales demo. No payment is taken.",
+  description: "Checkout for Katie Louise Art prints. Payment and shipping are confirmed by the studio.",
   path: "/checkout",
 });
 

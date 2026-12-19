@@ -1,6 +1,6 @@
 import * as THREE from "three";
+import { MAX_TEXTURE_SIZE } from "@/lib/scene";
 
-const MAX_TEXTURE_SIZE = 2048;
 const cache = new Map<string, Promise<THREE.Texture>>();
 
 function compressImage(image: CanvasImageSource & { width: number; height: number }, maxSize: number) {
@@ -9,8 +9,8 @@ function compressImage(image: CanvasImageSource & { width: number; height: numbe
 
   const scale = maxSize / longest;
   const canvas = document.createElement("canvas");
-  canvas.width = Math.round(image.width * scale);
-  canvas.height = Math.round(image.height * scale);
+  canvas.width = Math.max(1, Math.round(image.width * scale));
+  canvas.height = Math.max(1, Math.round(image.height * scale));
   const context = canvas.getContext("2d");
   if (!context) return image;
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
@@ -26,19 +26,29 @@ export function loadArtworkTexture(url: string, maxSize = MAX_TEXTURE_SIZE) {
     loader.load(
       url,
       (texture) => {
-        const image = texture.image as CanvasImageSource & { width: number; height: number };
-        texture.image = compressImage(image, maxSize) as HTMLImageElement;
-        texture.colorSpace = THREE.SRGBColorSpace;
-        texture.anisotropy = 4;
-        texture.needsUpdate = true;
-        resolve(texture);
+        try {
+          const image = texture.image as CanvasImageSource & { width: number; height: number };
+          texture.image = compressImage(image, maxSize) as HTMLImageElement;
+          texture.colorSpace = THREE.SRGBColorSpace;
+          texture.anisotropy = 4;
+          texture.needsUpdate = true;
+          resolve(texture);
+        } catch (error) {
+          reject(error);
+        }
       },
       undefined,
-      reject,
+      (error) => {
+        cache.delete(url);
+        reject(error);
+      },
     );
   });
 
   cache.set(url, pending);
+  pending.catch(() => {
+    cache.delete(url);
+  });
   return pending;
 }
 

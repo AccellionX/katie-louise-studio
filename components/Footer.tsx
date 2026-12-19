@@ -18,7 +18,7 @@ export function Footer() {
         <div>
           <p className="font-serif text-lg tracking-[0.18em]">{site.logo}</p>
           <p className="mt-4 max-w-xs text-sm leading-7 text-muted">
-            Large-scale murals for schools, councils and commercial clients across Australia. Fine art prints shipping from Australia.
+            Townsville muralist painting schools, venues, councils and community walls across Australia.
           </p>
         </div>
 
@@ -44,20 +44,29 @@ export function Footer() {
           <p className="text-xs uppercase tracking-[0.18em] text-muted">Studio</p>
           <ul className="mt-4 space-y-2 text-sm text-muted">
             <li>{site.location}</li>
-            <li>{site.emailPlaceholder}</li>
-            <li>{site.phonePlaceholder}</li>
-            <li>{site.instagramHandle}</li>
-            <li>{site.abnPlaceholder}</li>
+            <li>
+              <a href={`mailto:${site.email}`} className="hover:text-accent">
+                {site.email}
+              </a>
+            </li>
+            <li>
+              <a href={site.phoneHref} className="hover:text-accent">
+                {site.phone}
+              </a>
+            </li>
+            <li>
+              <a href={site.instagramHref} className="hover:text-accent">
+                {site.instagram}
+              </a>
+            </li>
           </ul>
         </div>
 
         <div>
           <p className="text-xs uppercase tracking-[0.18em] text-muted">Newsletter</p>
-          <p className="mt-4 text-sm leading-7 text-muted">
-            Occasional notes on new murals and print releases. Demo signup only.
-          </p>
+          <p className="mt-4 text-sm leading-7 text-muted">Occasional notes on new murals and print releases.</p>
           {joined ? (
-            <p className="mt-4 text-sm">Thank you. This demo signup is front-end only.</p>
+            <p className="mt-4 text-sm">Thank you. Katie will be in touch when the next mural is finished.</p>
           ) : (
             <form onSubmit={onSubmit} className="mt-4 flex flex-col gap-3">
               <label className="sr-only" htmlFor="newsletter-email">
@@ -78,7 +87,7 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-line px-5 py-5 text-center text-xs tracking-wide text-muted lg:px-8">
-        {site.name}. Sales demo. Client names, contact details and project facts are placeholders.
+        Concept redesign by AccellionX
       </div>
     </footer>
   );

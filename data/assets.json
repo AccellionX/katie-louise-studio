@@ -1,0 +1,29 @@
+{
+  "heroMural": "/murals/mural-01.jpg",
+  "katiePortrait": "/katie.jpg",
+  "beforeWall": "/murals/mural-01-before.jpg",
+  "murals": {
+    "mural-01.jpg": "Miallo Kindness Matters school mural",
+    "mural-02.jpg": "Alice in Wonderland mural, Whitsundays",
+    "mural-03.jpg": "Coffee and sugarcane mural, Townsville",
+    "mural-04.jpg": "Lavarack Barracks Gallipoli mural, Townsville",
+    "mural-05.jpg": "De Lokal curlew mural, Cannon Park Townsville",
+    "mural-06.jpg": "Sugarcane and candy cane mural, Townsville",
+    "mural-07.jpg": "Welcome to Breeza Ben Hall mural, NSW",
+    "mural-08.jpg": "Watagan container mural, Lake Macquarie farm stay",
+    "mural-09.jpg": "School flower quote mural with students",
+    "mural-10.jpg": "Cairns Birthday Star space mural",
+    "mural-11.jpg": "Cairns Let's Defy Gravity mural",
+    "mural-12.jpg": "Alice in Wonderland Cheshire Cat wall, Whitsundays"
+  },
+  "prints": {
+    "print-01.jpg": "Carpet python and crocodile detail from the Miallo mural",
+    "print-02.jpg": "Coffee cherry detail from the Townsville coffee mural",
+    "print-03.jpg": "Poppy field detail from the Lavarack Gallipoli mural",
+    "print-04.jpg": "Alice on a swing from the Whitsundays mural",
+    "print-05.jpg": "Curlew detail from the De Lokal mural",
+    "print-06.jpg": "Candy cane detail from the Townsville mural",
+    "print-07.jpg": "Ben Hall detail from the Breeza mural",
+    "print-08.jpg": "Birthday Star aliens from the Cairns mural"
+  }
+}

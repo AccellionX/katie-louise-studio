@@ -8,7 +8,6 @@ import { useCart } from "./CartProvider";
 
 export function Header() {
   const pathname = usePathname();
-  const isHome = pathname === "/";
   const { itemCount, openCart } = useCart();
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -24,19 +23,18 @@ export function Header() {
     setMenuOpen(false);
   }, [pathname]);
 
-  const solid = !isHome || scrolled || menuOpen;
-  const text = solid ? "text-foreground" : "text-white";
+  const solid = scrolled || menuOpen || pathname !== "/";
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
+      className={`fixed inset-x-0 top-0 z-40 text-foreground transition-colors duration-300 ${
         solid ? "border-b border-line/80 bg-background/95 backdrop-blur" : "bg-transparent"
       }`}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 lg:px-8">
         <Link
           href="/"
-          className={`max-w-[42%] font-serif text-[11px] leading-tight tracking-[0.16em] whitespace-nowrap sm:max-w-none sm:text-sm sm:tracking-[0.22em] lg:text-base ${text}`}
+          className="max-w-[42%] font-serif text-[11px] leading-tight tracking-[0.16em] whitespace-nowrap sm:max-w-none sm:text-sm sm:tracking-[0.22em] lg:text-base"
         >
           {site.logo}
         </Link>
@@ -46,7 +44,7 @@ export function Header() {
             <Link
               key={item.href}
               href={item.href}
-              className={`text-sm tracking-wide transition-opacity hover:opacity-70 ${text} ${
+              className={`text-sm tracking-wide transition-opacity hover:opacity-70 ${
                 pathname === item.href || pathname.startsWith(`${item.href}/`) ? "opacity-100" : "opacity-80"
               }`}
             >
@@ -59,7 +57,7 @@ export function Header() {
           <button
             type="button"
             onClick={openCart}
-            className={`relative inline-flex items-center ${text}`}
+            className="relative inline-flex items-center"
             aria-label={`Open cart, ${itemCount} items`}
           >
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
@@ -81,7 +79,7 @@ export function Header() {
           </Link>
           <button
             type="button"
-            className={`lg:hidden ${text}`}
+            className="lg:hidden"
             aria-expanded={menuOpen}
             aria-label="Toggle menu"
             onClick={() => setMenuOpen((open) => !open)}

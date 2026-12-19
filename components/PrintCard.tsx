@@ -15,7 +15,7 @@ export function PrintCard({ product }: { product: PrintProduct }) {
   });
 
   function canTilt() {
-    return window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: no-preference)").matches;
+    return window.matchMedia("(hover: hover) and (pointer: fine) and (min-width: 1024px) and (prefers-reduced-motion: no-preference)").matches;
   }
 
   return (

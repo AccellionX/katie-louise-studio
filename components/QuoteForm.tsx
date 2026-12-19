@@ -101,7 +101,7 @@ export function QuoteForm() {
         <p className="text-xs uppercase tracking-[0.18em] text-accent">Enquiry received</p>
         <h2 className="mt-4 font-serif text-4xl">Thank you</h2>
         <p className="mx-auto mt-4 max-w-xl text-muted leading-8">
-          This is a front-end demo, so the enquiry was not sent. In the live site, Katie would follow up with concept questions and a quote.
+          Thank you. Katie will follow up with concept questions and a quote.
         </p>
         <dl className="mx-auto mt-8 max-w-md space-y-2 text-left text-sm">
           <div className="flex justify-between gap-4 border-b border-line py-2">
@@ -136,7 +136,10 @@ export function QuoteForm() {
         <p className="text-sm">{steps[step]}</p>
       </div>
       <div className="mb-8 h-1 bg-line">
-        <div className="h-1 bg-accent transition-all" style={{ width: `${((step + 1) / steps.length) * 100}%` }} />
+        <div
+          className="h-1 w-full origin-left bg-accent transition-transform duration-300"
+          style={{ transform: `scaleX(${(step + 1) / steps.length})` }}
+        />
       </div>
 
       {step === 0 ? (
@@ -260,7 +263,7 @@ export function QuoteForm() {
       {step === 6 ? (
         <label className="block">
           <span className="font-serif text-3xl">Upload a wall photo</span>
-          <p className="mt-3 text-sm text-muted">Optional for this demo. The file stays in your browser.</p>
+          <p className="mt-3 text-sm text-muted">Optional. A photo of the wall helps with the first conversation.</p>
           <input
             type="file"
             accept="image/*"

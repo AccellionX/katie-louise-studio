@@ -1,13 +1,19 @@
 @import "tailwindcss";
+@import "lenis/dist/lenis.css";
 
 :root {
-  --background: #f6f2eb;
-  --foreground: #161412;
-  --muted: #5e584f;
-  --line: #ddd4c8;
+  --background: #f7f3ec;
+  --foreground: #1a1612;
+  --muted: #5c564c;
+  --line: #ddd4c6;
   --card: #fbf8f3;
-  --accent: #c4522a;
-  --accent-ink: #ffffff;
+  --accent: #0e6f86;
+  --accent-ink: #f7f3ec;
+  --accent-reef: #0e6f86;
+  --accent-poppy: #c4332d;
+  --accent-sun: #e0a21a;
+  --colour-reef: #0e6f86;
+  --colour-poppy: #c4332d;
 }
 
 @theme inline {
@@ -18,12 +24,31 @@
   --color-card: var(--card);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
+  --color-reef: var(--accent-reef);
+  --color-poppy: var(--accent-poppy);
+  --color-sun: var(--accent-sun);
   --font-sans: var(--font-outfit);
   --font-serif: var(--font-fraunces);
+  --font-signature: var(--font-signature);
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
+}
+
+.paint-hero {
+  min-height: 350vh;
+}
+
+@media (min-width: 768px) {
+  .paint-hero {
+    min-height: 500vh;
+  }
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
 }
 
 body {
@@ -38,6 +63,12 @@ body {
 
 .font-serif {
   font-family: var(--font-fraunces), Georgia, serif;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+
+.font-signature {
+  font-family: var(--font-signature), cursive;
 }
 
 .reveal {
@@ -58,11 +89,61 @@ body {
 }
 
 .image-zoom img {
-  transition: transform 0.8s ease;
+  transition: transform 1.1s ease;
 }
 
 .image-zoom:hover img {
-  transform: scale(1.05);
+  transform: scale(1.06);
+}
+
+.page-enter {
+  animation: page-fade 0.45s ease;
+}
+
+@keyframes page-fade {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee 28s linear infinite;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.paint-hint-arrow {
+  animation: hint-bounce 1.4s ease-in-out infinite;
+}
+
+@keyframes hint-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(8px);
+  }
+}
+
+.masonry-card {
+  transition:
+    opacity 0.35s ease,
+    transform 0.35s ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -71,9 +152,23 @@ body {
   }
 
   .reveal,
-  .image-zoom img {
+  .image-zoom img,
+  .page-enter,
+  .marquee-track,
+  .paint-hint-arrow,
+  .masonry-card {
+    animation: none;
     transition: none;
     transform: none;
     opacity: 1;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }

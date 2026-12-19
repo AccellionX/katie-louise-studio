@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { Fraunces, Outfit } from "next/font/google";
+import { Fraunces, Outfit, Satisfy } from "next/font/google";
 import { CartDrawer } from "@/components/CartDrawer";
 import { CartProvider } from "@/components/CartProvider";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
+import { SmoothScroll } from "@/components/SmoothScroll";
 import { site } from "@/data/site";
 import { localBusinessJsonLd, metadataBase } from "@/lib/seo";
 import "./globals.css";
@@ -21,14 +22,21 @@ const outfit = Outfit({
   display: "swap",
 });
 
+const satisfy = Satisfy({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-signature",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
   metadataBase,
   title: {
-    default: "Katie Louise Art | Mural artist Australia",
+    default: "Katie Louise Art | Townsville mural artist",
     template: "%s | Katie Louise Art",
   },
   description:
-    "Katie Louise is a professional mural artist from Townsville painting large-scale murals for schools, councils and brands across Australia.",
+    "Katie Louise is a Townsville muralist painting large-scale walls for schools, cafes, councils and communities across Australia.",
   openGraph: {
     siteName: site.name,
     locale: "en_AU",
@@ -43,14 +51,19 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en-AU">
-      <body className={`${fraunces.variable} ${outfit.variable} antialiased`}>
+      <head>
+        <link rel="preload" as="image" href="/murals/plaster.jpg" />
+      </head>
+      <body className={`${fraunces.variable} ${outfit.variable} ${satisfy.variable} antialiased`}>
         <JsonLd data={localBusinessJsonLd()} />
-        <CartProvider>
-          <Header />
-          <main>{children}</main>
-          <Footer />
-          <CartDrawer />
-        </CartProvider>
+        <SmoothScroll>
+          <CartProvider>
+            <Header />
+            <main>{children}</main>
+            <Footer />
+            <CartDrawer />
+          </CartProvider>
+        </SmoothScroll>
       </body>
     </html>
   );

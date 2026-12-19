@@ -36,6 +36,9 @@ yarn-error.log*
 # vercel
 .vercel
 
+# original downloads
+/public/raw
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

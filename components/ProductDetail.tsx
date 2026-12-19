@@ -117,12 +117,12 @@ export function ProductDetail({ product }: { product: PrintProduct }) {
             {
               id: "shipping",
               title: "Shipping",
-              body: "Prints are printed and shipped from Australia. [Shipping times and rates placeholder]. This demo does not take payment or fulfil orders.",
+              body: "Prints are printed and shipped from Australia. Delivery times and rates are confirmed when the order is packed.",
             },
             {
               id: "returns",
               title: "Returns",
-              body: "[Returns policy placeholder]. Fine art prints are made to order. Replace this copy with the confirmed returns window and conditions.",
+              body: "Fine art prints are made to order. If a print arrives damaged, contact the studio with photos and the order details.",
             },
           ].map((item) => (
             <div key={item.id} className="border-b border-line">

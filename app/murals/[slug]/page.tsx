@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!study) return {};
   return pageMetadata({
     title: `${study.title} | Mural case study`,
-    description: `${study.title} by mural artist Katie Louise. ${study.sector} mural, ${study.wallSize}. Placeholder case study for the sales demo.`,
+    description: `${study.title} by mural artist Katie Louise. ${study.sector} mural in ${study.location}.`,
     path: `/murals/${study.slug}`,
   });
 }
@@ -45,7 +45,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/25 to-black/10" />
         <div className="relative z-10 mx-auto flex min-h-[70vh] max-w-7xl flex-col justify-end px-5 pb-12 pt-28 lg:px-8">
           <p className="text-xs uppercase tracking-[0.2em] text-white/80">{study.sector}</p>
-          <h1 className="mt-3 max-w-4xl font-serif text-5xl text-white md:text-6xl">{study.title}</h1>
+          <h1 className="mt-3 max-w-4xl font-serif text-5xl text-white md:text-7xl">{study.title}</h1>
         </div>
       </section>
 
@@ -77,9 +77,9 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
       </section>
 
       <section className="mx-auto max-w-7xl px-5 py-16 lg:px-8">
-        <h2 className="font-serif text-4xl">Before and after</h2>
+        <h2 className="font-serif text-5xl">Before and after</h2>
         <p className="mt-3 text-sm text-muted">
-          Drag the slider to compare the placeholder wall photos, or open See it in place to view the mural on a wall sized to {study.wallSize}.
+          Drag the slider to compare the blank wall with the finished mural, or open See it in place to explore the wall in three dimensions.
         </p>
         <div className="mt-8">
           <CaseStudyViewer
@@ -94,7 +94,7 @@ export default async function CaseStudyPage({ params }: { params: Promise<{ slug
       </section>
 
       <section className="mx-auto max-w-7xl px-5 py-8 lg:px-8">
-        <h2 className="font-serif text-4xl">Gallery</h2>
+        <h2 className="font-serif text-5xl">Gallery</h2>
         <div className="mt-8 grid gap-4 md:grid-cols-2">
           {study.gallery.map((image) => (
             <div key={image.src} className="image-zoom relative aspect-[4/3] bg-card">

@@ -2,38 +2,42 @@
 
 import { ContactShadows, Environment } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type MutableRefObject } from "react";
 import * as THREE from "three";
 import { coverArtworkTexture, loadArtworkTexture } from "@/lib/artwork-texture";
+import { guardCanvas } from "@/lib/canvas-guards";
+import { MAX_DPR } from "@/lib/scene";
 
 const MURAL_WIDTH = 9.15;
 const MURAL_HEIGHT = MURAL_WIDTH / (1800 / 1120);
 const MURAL_POSITION: [number, number, number] = [0.95, 3.18, 0.42];
 
-type HeroMuralCanvasProps = {
-  muralSrc: string;
-  scrollProgress: number;
+export type HeroMotion = {
+  scroll: number;
   pointer: { x: number; y: number };
-  lightScene: boolean;
   animate: boolean;
-  onReady?: () => void;
 };
 
-function CameraRig({
-  scrollProgress,
-  pointer,
-  animate,
-}: {
-  scrollProgress: number;
-  pointer: { x: number; y: number };
-  animate: boolean;
-}) {
+export type HeroMuralCanvasProps = {
+  muralSrc: string;
+  motion: MutableRefObject<HeroMotion>;
+  lightScene: boolean;
+  onReady?: () => void;
+  onFail?: () => void;
+};
+
+const HERO_CAMERA = { position: [2.15, 3.05, 12.2] as [number, number, number], fov: 34, near: 0.1, far: 60 };
+const HERO_GL = { antialias: true, alpha: false, powerPreference: "high-performance" as const };
+const HERO_GL_LIGHT = { antialias: false, alpha: false, powerPreference: "high-performance" as const };
+
+function CameraRig({ motion }: { motion: MutableRefObject<HeroMotion> }) {
   const { camera } = useThree();
   const current = useRef({ x: 2.15, y: 3.05, z: 12.2 });
 
   useFrame(() => {
-    const orbit = animate ? scrollProgress * 0.38 : 0;
-    const drift = animate ? scrollProgress * 0.5 : 0;
+    const { scroll, pointer, animate } = motion.current;
+    const orbit = animate ? scroll * 0.38 : 0;
+    const drift = animate ? scroll * 0.5 : 0;
     const targetX = 2.15 + Math.sin(orbit) * 0.85 + (animate ? pointer.x * 0.42 : 0);
     const targetY = 3.05 + (animate ? pointer.y * -0.2 : 0) + drift * 0.08;
     const targetZ = 12.2 - drift * 0.55;
@@ -49,88 +53,33 @@ function CameraRig({
   return null;
 }
 
-function MuralWall({ src }: { src: string }) {
-  const currentTex = useRef<THREE.Texture | null>(null);
-  const nextTex = useRef<THREE.Texture | null>(null);
-  const fade = useRef(1);
-  const currentMat = useRef<THREE.MeshStandardMaterial>(null);
-  const nextMat = useRef<THREE.MeshStandardMaterial>(null);
-  const [revision, setRevision] = useState(0);
+function MuralWall({ src, onFail }: { src: string; onFail?: () => void }) {
+  const [texture, setTexture] = useState<THREE.Texture | null>(null);
 
   useEffect(() => {
     let cancelled = false;
-    loadArtworkTexture(src).then((loaded) => {
-      if (cancelled) return;
-      const texture = coverArtworkTexture(loaded, MURAL_WIDTH / MURAL_HEIGHT);
-      if (!currentTex.current) {
-        currentTex.current = texture;
-        setRevision((value) => value + 1);
-        return;
-      }
-      nextTex.current = texture;
-      fade.current = 0;
-      setRevision((value) => value + 1);
-    });
+    loadArtworkTexture(src)
+      .then((loaded) => {
+        if (cancelled) return;
+        setTexture(coverArtworkTexture(loaded, MURAL_WIDTH / MURAL_HEIGHT));
+      })
+      .catch(() => {
+        if (!cancelled) onFail?.();
+      });
     return () => {
       cancelled = true;
     };
-  }, [src]);
-
-  useFrame((_, delta) => {
-    if (!nextTex.current) {
-      if (currentMat.current) currentMat.current.opacity = 1;
-      return;
-    }
-
-    fade.current = Math.min(1, fade.current + delta * 1.7);
-    if (currentMat.current) currentMat.current.opacity = 1 - fade.current;
-    if (nextMat.current) {
-      if (nextMat.current.map !== nextTex.current) {
-        nextMat.current.map = nextTex.current;
-        nextMat.current.needsUpdate = true;
-      }
-      nextMat.current.opacity = fade.current;
-    }
-
-    if (fade.current >= 1) {
-      currentTex.current = nextTex.current;
-      nextTex.current = null;
-      fade.current = 1;
-      if (currentMat.current) {
-        currentMat.current.map = currentTex.current;
-        currentMat.current.opacity = 1;
-        currentMat.current.needsUpdate = true;
-      }
-      setRevision((value) => value + 1);
-    }
-  });
+  }, [onFail, src]);
 
   return (
     <group position={MURAL_POSITION}>
       <mesh>
         <planeGeometry args={[MURAL_WIDTH, MURAL_HEIGHT]} />
         <meshStandardMaterial
-          key={revision}
-          ref={currentMat}
-          map={currentTex.current ?? undefined}
-          color={currentTex.current ? "#ffffff" : "#b7b1a6"}
+          map={texture ?? undefined}
+          color={texture ? "#ffffff" : "#b7b1a6"}
           roughness={0.78}
           metalness={0.02}
-          transparent
-          opacity={1}
-          depthWrite={false}
-        />
-      </mesh>
-      <mesh position={[0, 0, 0.012]} visible={Boolean(nextTex.current)}>
-        <planeGeometry args={[MURAL_WIDTH, MURAL_HEIGHT]} />
-        <meshStandardMaterial
-          ref={nextMat}
-          map={nextTex.current ?? undefined}
-          roughness={0.78}
-          metalness={0.02}
-          transparent
-          opacity={0}
-          depthWrite={false}
         />
       </mesh>
     </group>
@@ -198,19 +147,20 @@ function ReadySignal({ onReady }: { onReady?: () => void }) {
 
 export default function HeroMuralCanvas({
   muralSrc,
-  scrollProgress,
-  pointer,
+  motion,
   lightScene,
-  animate,
   onReady,
+  onFail,
 }: HeroMuralCanvasProps) {
   return (
     <Canvas
-      dpr={[1, 1.5]}
+      dpr={[1, MAX_DPR]}
       shadows={!lightScene}
-      camera={{ position: [2.15, 3.05, 12.2], fov: 34, near: 0.1, far: 60 }}
-      gl={{ antialias: !lightScene, alpha: false, powerPreference: "high-performance" }}
+      camera={HERO_CAMERA}
+      gl={lightScene ? HERO_GL_LIGHT : HERO_GL}
+      resize={{ scroll: false, debounce: { scroll: 0, resize: 0 } }}
       onCreated={({ gl }) => {
+        guardCanvas(gl, onFail);
         gl.toneMapping = THREE.ACESFilmicToneMapping;
         gl.toneMappingExposure = 1.05;
       }}
@@ -226,8 +176,8 @@ export default function HeroMuralCanvas({
       />
       {!lightScene ? <Environment preset="sunset" environmentIntensity={0.45} /> : null}
       <Facade lightScene={lightScene} />
-      <MuralWall src={muralSrc} />
-      <CameraRig scrollProgress={scrollProgress} pointer={pointer} animate={animate} />
+      <MuralWall src={muralSrc} onFail={onFail} />
+      <CameraRig motion={motion} />
       <ReadySignal onReady={onReady} />
     </Canvas>
   );

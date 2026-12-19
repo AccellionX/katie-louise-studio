@@ -14,9 +14,9 @@ export default function ShopPage() {
       <p className="inline-flex border border-accent px-3 py-1 text-xs uppercase tracking-[0.16em] text-accent">
         Printed and shipped from Australia
       </p>
-      <h1 className="mt-5 font-serif text-5xl md:text-6xl">Print Shop</h1>
+      <h1 className="mt-5 font-serif text-5xl md:text-7xl">Print Shop</h1>
       <p className="mt-5 max-w-2xl leading-8 text-muted">
-        Fine art prints of selected works. Titles, stories and prices are sample data for the demo. All prices are in AUD.
+        Fine art prints cropped from Katie&apos;s murals. All prices are in AUD.
       </p>
       <div className="mt-12">
         <ShopGrid />

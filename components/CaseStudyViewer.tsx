@@ -1,17 +1,10 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useState } from "react";
 import { BeforeAfter } from "./BeforeAfter";
 import { ExploreHint } from "./three/ExploreHint";
-import { SceneFallback } from "./three/SceneFallback";
-import { useInView } from "@/hooks/useInView";
+import { CaseStudyScene, Safe3D } from "./three/Safe3D";
 import { useScenePrefs } from "@/hooks/useScenePrefs";
-
-const CaseStudyWallCanvas = dynamic(() => import("./three/CaseStudyWallCanvas"), {
-  ssr: false,
-  loading: () => null,
-});
 
 export function CaseStudyViewer({
   afterSrc,
@@ -31,26 +24,31 @@ export function CaseStudyViewer({
   const [mode, setMode] = useState<"photos" | "place">("photos");
   const [hint, setHint] = useState(true);
   const [ready, setReady] = useState(false);
-  const { ref, inView } = useInView<HTMLDivElement>();
   const prefs = useScenePrefs();
 
   return (
     <div>
-      <div className="flex flex-wrap gap-2">
-        <button
-          type="button"
-          onClick={() => setMode("photos")}
-          className={`border px-4 py-2 text-sm ${mode === "photos" ? "border-foreground bg-foreground text-background" : "border-line"}`}
-        >
-          Before and after
-        </button>
-        <button
-          type="button"
-          onClick={() => setMode("place")}
-          className={`border px-4 py-2 text-sm ${mode === "place" ? "border-foreground bg-foreground text-background" : "border-line"}`}
-        >
-          See it in place
-        </button>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setMode("photos")}
+            className={`border px-4 py-2 text-sm ${mode === "photos" ? "border-foreground bg-foreground text-background" : "border-line"}`}
+          >
+            Before and after
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode("place");
+              setReady(false);
+              setHint(true);
+            }}
+            className={`border px-4 py-2 text-sm ${mode === "place" ? "border-foreground bg-foreground text-background" : "border-line"}`}
+          >
+            See it in place
+          </button>
+        </div>
       </div>
 
       {mode === "photos" ? (
@@ -58,21 +56,22 @@ export function CaseStudyViewer({
           <BeforeAfter beforeSrc={beforeSrc} afterSrc={afterSrc} beforeAlt={beforeAlt} afterAlt={afterAlt} />
         </div>
       ) : (
-        <div ref={ref} className="relative mt-8 aspect-[5/4] overflow-hidden bg-[#d7e0e4] sm:aspect-[16/10]">
-          <SceneFallback src={afterSrc} alt={afterAlt} />
-          {inView && prefs.ready ? (
-            <div className={`absolute inset-0 transition-opacity duration-500 ${ready ? "opacity-100" : "opacity-0"}`}>
-              <CaseStudyWallCanvas
-                muralSrc={afterSrc}
-                wallWidthM={wallWidthM}
-                wallHeightM={wallHeightM}
-                lightScene={prefs.lightScene}
-                onInteract={() => setHint(false)}
-                onReady={() => setReady(true)}
-              />
-            </div>
-          ) : null}
-          <ExploreHint visible={hint && ready} />
+        <div className="relative mt-8 aspect-[5/4] overflow-hidden bg-[#d7e0e4] sm:aspect-[16/10]">
+          <Safe3D
+            scene={CaseStudyScene}
+            enabled={prefs.ready}
+            fallbackSrc={afterSrc}
+            fallbackAlt={afterAlt}
+            onReady={() => setReady(true)}
+            sceneProps={{
+              muralSrc: afterSrc,
+              wallWidthM,
+              wallHeightM,
+              lightScene: prefs.lightScene,
+              onInteract: () => setHint(false),
+            }}
+          />
+          <ExploreHint visible={hint && ready && !prefs.reducedMotion} />
         </div>
       )}
     </div>

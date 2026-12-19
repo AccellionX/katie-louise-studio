@@ -1,18 +1,11 @@
 "use client";
 
-import dynamic from "next/dynamic";
 import { useState } from "react";
 import type { PrintSize } from "@/data/prints";
-import { useInView } from "@/hooks/useInView";
 import { useScenePrefs } from "@/hooks/useScenePrefs";
 import { ExploreHint } from "./three/ExploreHint";
-import { SceneFallback } from "./three/SceneFallback";
+import { RoomScene, Safe3D } from "./three/Safe3D";
 import type { FrameColour, WallColour } from "./three/RoomPreviewCanvas";
-
-const RoomPreviewCanvas = dynamic(() => import("./three/RoomPreviewCanvas"), {
-  ssr: false,
-  loading: () => null,
-});
 
 const frameColours: FrameColour[] = ["Black", "Oak", "White"];
 const wallColours: { name: WallColour; swatch: string }[] = [
@@ -30,16 +23,15 @@ export function RoomPreview({
   artworkAlt: string;
   size: PrintSize;
 }) {
-  const { ref, inView } = useInView<HTMLDivElement>();
   const prefs = useScenePrefs();
   const [frameColour, setFrameColour] = useState<FrameColour>("Black");
   const [wallColour, setWallColour] = useState<WallColour>("White");
   const [interacted, setInteracted] = useState(false);
   const [ready, setReady] = useState(false);
-  const autoRotate = prefs.ready && !prefs.lightScene && !interacted;
+  const autoRotate = prefs.ready && !prefs.lightScene && !prefs.reducedMotion && !interacted;
 
   return (
-    <section ref={ref} className="mt-16 border-t border-line pt-12">
+    <section className="mt-16 border-t border-line pt-12">
       <p className="text-xs uppercase tracking-[0.18em] text-muted">Scale preview</p>
       <h2 className="mt-3 font-serif text-4xl">View in a room</h2>
       <p className="mt-3 max-w-2xl text-sm leading-7 text-muted">
@@ -48,22 +40,23 @@ export function RoomPreview({
 
       <div className="mt-8 grid gap-6 lg:grid-cols-[1.4fr_0.6fr]">
         <div className="relative aspect-[4/5] overflow-hidden bg-[#ece7df] sm:aspect-[16/11]">
-          <SceneFallback src={artworkSrc} alt={artworkAlt} />
-          {inView && prefs.ready ? (
-            <div className={`absolute inset-0 transition-opacity duration-500 ${ready ? "opacity-100" : "opacity-0"}`}>
-              <RoomPreviewCanvas
-                artworkSrc={artworkSrc}
-                size={size}
-                frameColour={frameColour}
-                wallColour={wallColour}
-                lightScene={prefs.lightScene}
-                autoRotate={autoRotate}
-                onInteract={() => setInteracted(true)}
-                onReady={() => setReady(true)}
-              />
-            </div>
-          ) : null}
-          <ExploreHint visible={!interacted && ready} />
+          <Safe3D
+            scene={RoomScene}
+            enabled={prefs.ready}
+            fallbackSrc={artworkSrc}
+            fallbackAlt={artworkAlt}
+            onReady={() => setReady(true)}
+            sceneProps={{
+              artworkSrc,
+              size,
+              frameColour,
+              wallColour,
+              lightScene: prefs.lightScene,
+              autoRotate,
+              onInteract: () => setInteracted(true),
+            }}
+          />
+          <ExploreHint visible={!interacted && ready && !prefs.reducedMotion} />
         </div>
 
         <div className="space-y-8">

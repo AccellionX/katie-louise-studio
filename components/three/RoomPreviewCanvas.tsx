@@ -6,6 +6,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import { printDimensionsM, type PrintSize } from "@/data/prints";
 import { coverArtworkTexture, loadArtworkTexture } from "@/lib/artwork-texture";
+import { guardCanvas } from "@/lib/canvas-guards";
+import { MAX_DPR } from "@/lib/scene";
 
 export type FrameColour = "Black" | "Oak" | "White";
 export type WallColour = "White" | "Warm grey" | "Sage";
@@ -22,7 +24,7 @@ const WALL_COLOURS: Record<WallColour, string> = {
   Sage: "#b7c2b0",
 };
 
-type RoomPreviewCanvasProps = {
+export type RoomPreviewCanvasProps = {
   artworkSrc: string;
   size: PrintSize;
   frameColour: FrameColour;
@@ -31,16 +33,19 @@ type RoomPreviewCanvasProps = {
   autoRotate: boolean;
   onInteract: () => void;
   onReady?: () => void;
+  onFail?: () => void;
 };
 
 function FramedPrint({
   artworkSrc,
   size,
   frameColour,
+  onFail,
 }: {
   artworkSrc: string;
   size: PrintSize;
   frameColour: FrameColour;
+  onFail?: () => void;
 }) {
   const [texture, setTexture] = useState<THREE.Texture | null>(null);
   const print = printDimensionsM[size];
@@ -51,13 +56,17 @@ function FramedPrint({
 
   useEffect(() => {
     let cancelled = false;
-    loadArtworkTexture(artworkSrc).then((loaded) => {
-      if (!cancelled) setTexture(coverArtworkTexture(loaded, print.width / print.height));
-    });
+    loadArtworkTexture(artworkSrc)
+      .then((loaded) => {
+        if (!cancelled) setTexture(coverArtworkTexture(loaded, print.width / print.height));
+      })
+      .catch(() => {
+        if (!cancelled) onFail?.();
+      });
     return () => {
       cancelled = true;
     };
-  }, [artworkSrc, print.height, print.width]);
+  }, [artworkSrc, onFail, print.height, print.width]);
 
   return (
     <group position={[0, 1.62, -1.86]}>
@@ -143,21 +152,26 @@ export default function RoomPreviewCanvas({
   autoRotate,
   onInteract,
   onReady,
+  onFail,
 }: RoomPreviewCanvasProps) {
   return (
     <Canvas
-      dpr={[1, 1.5]}
+      dpr={[1, MAX_DPR]}
       shadows={!lightScene}
       camera={{ position: [0.2, 1.48, 3.9], fov: 42 }}
-      gl={{ antialias: !lightScene, powerPreference: "high-performance" }}
+      gl={{ alpha: false, antialias: !lightScene, powerPreference: "high-performance" }}
+      resize={{ scroll: false, debounce: { scroll: 0, resize: 0 } }}
       onPointerDown={onInteract}
-      onCreated={() => onReady?.()}
+      onCreated={({ gl }) => {
+        guardCanvas(gl, onFail);
+        onReady?.();
+      }}
       style={{ touchAction: "none" }}
     >
       <color attach="background" args={["#ece7df"]} />
       <hemisphereLight args={["#fff8ef", "#9a9186", 0.8]} />
       <directionalLight position={[3, 5, 4]} intensity={1.2} castShadow={!lightScene} />
-      <RoomSway enabled={autoRotate}>
+      <RoomSway enabled={autoRotate && !lightScene}>
         <mesh position={[0, 1.5, -2]} receiveShadow>
           <planeGeometry args={[8.2, 3.4]} />
           <meshStandardMaterial color={WALL_COLOURS[wallColour]} roughness={0.92} />
@@ -168,8 +182,8 @@ export default function RoomPreviewCanvas({
         </mesh>
         <Sofa />
         <Plant />
-        <FramedPrint artworkSrc={artworkSrc} size={size} frameColour={frameColour} />
-        {!lightScene ? <ContactShadows opacity={0.28} scale={8} blur={2} far={4} /> : null}
+        <FramedPrint artworkSrc={artworkSrc} size={size} frameColour={frameColour} onFail={onFail} />
+        {!lightScene ? <ContactShadows frames={1} opacity={0.22} scale={8} blur={2.2} far={3} resolution={512} /> : null}
       </RoomSway>
       <OrbitControls
         enablePan={false}
